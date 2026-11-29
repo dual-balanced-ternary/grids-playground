@@ -507,6 +507,7 @@
           :schema $ quote $ Fn (Map Tag Dynamic) Tag Dynamic
             -> $ Map Tag Dynamic
             :features :io
+            :open :decode
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.main
           :require
