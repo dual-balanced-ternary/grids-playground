@@ -11,7 +11,7 @@ caps --strict
 calcit calcit.cirru
 ```
 
-依赖使用 Corokia 0.2.15、Calcit DBT 0.1.20 和 Paint 0.2.21；Caps 会为当前平台构建原生模块。Paint 自 0.2.16 起调整发布构建配置，以避免已确认的 macOS 动态库加载问题。
+依赖使用 Corokia 0.2.16、Calcit DBT 0.1.20 和 Paint 0.2.22；Caps 会为当前平台构建原生模块。Paint 自 0.2.16 起调整发布构建配置，以避免已确认的 macOS 动态库加载问题。
 
 ## 验证
 
