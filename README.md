@@ -4,7 +4,7 @@
 
 ## 运行
 
-项目使用正式 Calcit 0.60.1、Caps 和 Rust。安装平台所需的 Skia / 窗口系统开发库后：
+项目使用正式 Calcit 0.61.0、Caps 和 Rust。安装平台所需的 Skia / 窗口系统开发库后：
 
 ```bash
 caps --strict
