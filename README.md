@@ -4,14 +4,14 @@
 
 ## 运行
 
-项目使用正式 Calcit 0.61.0、Caps 和 Rust。安装平台所需的 Skia / 窗口系统开发库后：
+项目使用 Calcit 0.62.0-alpha.6、Caps 和 Rust。安装平台所需的 Skia / 窗口系统开发库后：
 
 ```bash
 caps --strict
 calcit calcit.cirru
 ```
 
-依赖使用 Corokia 0.2.19、Calcit DBT 0.1.20 和 Paint 0.2.22；Caps 会为当前平台构建原生模块。Paint 自 0.2.16 起调整发布构建配置，以避免已确认的 macOS 动态库加载问题。
+依赖使用 Corokia 0.2.20、Calcit DBT 0.1.24 和 Paint 0.2.24；Caps 会为当前平台构建原生模块。Paint 自 0.2.16 起调整发布构建配置，以避免已确认的 macOS 动态库加载问题。
 
 ## 验证
 
