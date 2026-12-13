@@ -100,6 +100,7 @@
           :examples $ []
           :schema $ quote $ Fn (Map Tag Dynamic)
             -> $ Map Tag Dynamic
+            :open :decode
           :tests $ [] $ %{} 'TestEntry (:name |touch-path)
             :code $ quote $ let
                 view $ comp-container $ {}
@@ -227,6 +228,7 @@
           :examples $ []
           :schema $ quote $ Fn (Map Tag Dynamic)
             -> $ Map Tag Dynamic
+            :open :decode
         'comp-grids-area $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defcomp comp-grids-area (states)
             let
@@ -269,7 +271,7 @@
                       :line-width 2
                       :radius 8
                 :render $ fn (dict)
-                  g ({}) grid-background
+                  g ({}) (grid-background)
                     .unwrap $ get dict :a
                     .unwrap $ get dict :b
                     g
@@ -298,6 +300,7 @@
           :examples $ []
           :schema $ quote $ Fn (Map Tag Dynamic)
             -> $ Map Tag Dynamic
+            :open :decode
         'comp-tabs $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defcomp comp-tabs (states tab on-change)
             let
@@ -339,6 +342,7 @@
               Fn corokia.main/DispatchOp Dynamic $ -> Unit
               -> Unit
             -> $ Map Tag Dynamic
+            :open :decode
         'conjugate $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn conjugate (p)
             []
@@ -353,9 +357,11 @@
           :examples $ []
           :schema $ quote $ List GridDigit
         'grid-background $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ def grid-background (render-grids)
+          :code $ quote $ defn grid-background () (render-grids)
           :examples $ []
-          :schema $ quote $ Map Tag Dynamic
+          :schema $ quote $ Fn
+            -> $ Map Tag Dynamic
+            :open :decode
         'pick-color $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn pick-color (idx)
             cond
@@ -422,6 +428,7 @@
           :examples $ []
           :schema $ quote $ Fn
             -> $ Map Tag Dynamic
+            :open :decode
         'render-grids-cell $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn render-grids-cell (base unit color lean)
             g
@@ -448,6 +455,7 @@
             Fn (List Number)
               -> $ List Number
             -> $ Map Tag Dynamic
+            :open :decode
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.comp.container
           :require
@@ -462,7 +470,7 @@
             {} $ :states $ {}
               :cursor $ []
           :examples $ []
-          :schema $ quote $ Ref (Map Tag Dynamic)
+          :schema $ quote $ Ref (Map Tag Dynamic) (:open :cache)
         'dispatch! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn dispatch! (op data)
             match op
@@ -471,12 +479,14 @@
               (Tag action)
                 do (swap! *store updater action data) &unit
           :examples $ []
-          :schema $ quote $ Fn corokia.main/DispatchOp Dynamic (-> Unit) (:features :io :state)
+          :schema $ quote $ Fn corokia.main/DispatchOp Dynamic (-> Unit) (:features :io :state) (:open :decode)
         'main! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn main! ()
             ; init-canvas $ {} (:title |Examples) (:width 800) (:height 800)
             render-page
-            add-watch! *store :change $ fn (v v0) (render-page)
+            add-watch! *store :change $ fn (v v0)
+              hint-fn $ Fn (Map Tag Dynamic) (Map Tag Dynamic) (-> Unit) (:features :io :state) (:open :cache)
+              render-page
             println |Started
             calcit-paint.core/launch-canvas! on-window-event
           :examples $ []
@@ -497,7 +507,7 @@
           :code $ quote $ defn render-page ()
             render-app! $ comp-container $ deref *store
           :examples $ []
-          :schema $ quote $ Fn (-> Unit) (:features :io :state)
+          :schema $ quote $ Fn (-> Unit) (:features :io :state) (:open :reflect)
         'updater $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn updater (store op data)
             match op
