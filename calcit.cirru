@@ -90,12 +90,15 @@
                     :division $ comp-division $ >> states :division
                     _ $ raise |Invalid-tab
                 :render $ fn (dict)
-                  g
-                    {} $ :position $ [] 40 20
-                    .unwrap $ get dict :tabs
+                  let
+                      dict-map $ decode-map-as dict $ Map Tag Dynamic
                     g
-                      {} $ :position $ [] 0 80
-                      .unwrap $ get dict $ :tab state
+                      {} $ :position $ [] 40 20
+                      []
+                        .unwrap $ get dict-map :tabs
+                        g
+                          {} $ :position $ [] 0 80
+                          [] $ .unwrap $ get dict-map (:tab state)
                 :actions $ {}
           :examples $ []
           :schema $ quote $ Fn (Map Tag Dynamic)
@@ -144,7 +147,7 @@
                     .unwrap $ first divisor-value
                     .unwrap $ last divisor-value
                 lean $ fn (p)
-                  hint-fn $ Fn (List Number)
+                  fn-type $ Fn (List Number)
                     -> $ Tuple Number Number
                   c* p divisor-value
                 color $ [] 0 0 90
@@ -161,7 +164,7 @@
                       d! cursor $ assoc state :divisor position
                     Some $ {}
                       :render-text $ fn (position)
-                        hint-fn $ Fn (List Number) (-> String)
+                        fn-type $ Fn (List Number) (-> String)
                         dbt:format $ dbt:from-float
                           /
                             .unwrap $ first position
@@ -179,7 +182,7 @@
                       d! cursor $ assoc state :dividend position
                     Some $ {}
                       :render-text $ fn (position)
-                        hint-fn $ Fn (List Number) (-> String)
+                        fn-type $ Fn (List Number) (-> String)
                         dbt:format $ dbt:from-float
                           /
                             .unwrap $ first position
@@ -223,8 +226,8 @@
                                 , 0
                             rest xs
                       []
-                        .unwrap $ get dict :dividend
-                        .unwrap $ get dict :divisor
+                        .unwrap $ open-field dict :dividend
+                        .unwrap $ open-field dict :divisor
           :examples $ []
           :schema $ quote $ Fn (Map Tag Dynamic)
             -> $ Map Tag Dynamic
@@ -251,7 +254,7 @@
                       d! cursor $ assoc state :a position
                     Some $ {}
                       :render-text $ fn (position)
-                        hint-fn $ Fn (List Number) (-> String)
+                        fn-type $ Fn (List Number) (-> String)
                         dbt:format $ calc-dbt position unit
                       :font-color $ [] 0 0 100
                       :fill-color $ [] 0 0 100 0
@@ -263,7 +266,7 @@
                       d! cursor $ assoc state :b position
                     Some $ {}
                       :render-text $ fn (position)
-                        hint-fn $ Fn (List Number) (-> String)
+                        fn-type $ Fn (List Number) (-> String)
                         dbt:format $ calc-dbt position unit
                       :font-color $ [] 0 0 100
                       :fill-color $ [] 0 0 100 0
@@ -271,31 +274,34 @@
                       :line-width 2
                       :radius 8
                 :render $ fn (dict)
-                  g ({}) (grid-background)
-                    .unwrap $ get dict :a
-                    .unwrap $ get dict :b
-                    g
-                      {}
-                        :position $ calc-pos sum unit
-                        :pure-shape? true
-                      {} (:type :circle)
-                        :fill-color $ [] 0 0 100 0.5
-                        :radius 4
-                      text
-                        str |Sum: $ dbt:format sum
-                        Some $ {} (:size 12)
-                          :position $ [] 8 0
-                    g
-                      {}
-                        :position $ calc-pos product unit
-                        :pure-shape? true
-                      {} (:type :circle)
-                        :fill-color $ [] 0 0 100 0.5
-                        :radius 4
-                      text
-                        str |Prod: $ dbt:format product
-                        Some $ {} (:size 12)
-                          :position $ [] 8 0
+                  g ({})
+                    [] (grid-background)
+                      .unwrap $ open-field dict :a
+                      .unwrap $ open-field dict :b
+                      g
+                        {}
+                          :position $ calc-pos sum unit
+                          :pure-shape? true
+                        []
+                          {} (:type :circle)
+                            :fill-color $ [] 0 0 100 0.5
+                            :radius 4
+                          text
+                            str |Sum: $ dbt:format sum
+                            Some $ {} (:size 12)
+                              :position $ [] 8 0
+                      g
+                        {}
+                          :position $ calc-pos product unit
+                          :pure-shape? true
+                        []
+                          {} (:type :circle)
+                            :fill-color $ [] 0 0 100 0.5
+                            :radius 4
+                          text
+                            str |Prod: $ dbt:format product
+                            Some $ {} (:size 12)
+                              :position $ [] 8 0
                 :actions $ {}
           :examples $ []
           :schema $ quote $ Fn (Map Tag Dynamic)
@@ -311,7 +317,7 @@
                 :children $ {}
                 :actions $ {} $ :select
                   fn (e d!)
-                    hint-fn $ Fn Dynamic
+                    fn-type $ Fn Dynamic
                       Fn corokia.main/DispatchOp Dynamic $ -> Unit
                       -> Unit
                     on-change
@@ -323,19 +329,20 @@
                 :render $ fn (dict)
                   g
                     {} $ :position $ [] 40 40
-                    , & $ -> ([] :grids :division)
+                    -> ([] :grids :division)
                       map-indexed $ fn (idx name)
                         g ({})
-                          touch-area :select cursor $ Some $ {}
-                            :position $ [] (* 100 idx) 0
-                            :fill-color $ [] 200 80 70
-                            :dx 40
-                            :dy 16
-                            :rect? true
-                            :data name
-                          text (to-string name)
-                            Some $ {} (:align :center)
+                          []
+                            touch-area :select cursor $ Some $ {}
                               :position $ [] (* 100 idx) 0
+                              :fill-color $ [] 200 80 70
+                              :dx 40
+                              :dy 16
+                              :rect? true
+                              :data name
+                            text (to-string name)
+                              Some $ {} (:align :center)
+                                :position $ [] (* 100 idx) 0
           :examples $ []
           :schema $ quote $ Fn (Map Tag Dynamic) Tag
             Fn Tag
@@ -377,54 +384,38 @@
           :code $ quote $ defn render-grids ()
             g
               {} $ :pure-shape? true
-              {} (:type :ops)
-                :line-color $ [] 0 0 100 0.2
-                :line-width 1
-                :path $ concat
-                  -> (range 28)
-                    mapcat $ fn (idx)
-                      []
-                        [] :move-to $ [] 0 $ * 20 idx
-                        [] :line-to $ [] 540 $ * 20 idx
-                        ; [] :hsl $ pick-color idx
-                  -> (range 28)
-                    mapcat $ fn (idx)
-                      []
-                        ; [] :hsl $ pick-color idx
-                        [] :move-to $ [] (* 20 idx) 0
-                        [] :line-to $ [] (* 20 idx) 540
-              , & $ -> digits $ map
-                fn (info)
+              concat
+                [] $ {} (:type :ops)
+                  :line-color $ [] 0 0 100 0.2
+                  :line-width 1
+                  :path $ concat
+                    -> (range 28)
+                      mapcat $ fn (idx)
+                        []
+                          [] :move-to $ [] 0 $ * 20 idx
+                          [] :line-to $ [] 540 $ * 20 idx
+                    -> (range 28)
+                      mapcat $ fn (idx)
+                        []
+                          [] :move-to $ [] (* 20 idx) 0
+                          [] :line-to $ [] (* 20 idx) 540
+                -> digits $ map $ fn (info)
                   g
                     []
                       * 180 $ :x info
                       * 180 $ :y info
-                    text (:digit info)
-                      Some $ {} (:size 160) (:font-face |Menlo) (:font-weight |normal)
-                        :color $ [] 0 0 80 0.4
-                        :align :center
-                        :position $ [] 90 90
-                    , & $ -> digits $ map
-                      fn (info)
+                    concat
+                      [] $ text (:digit info)
+                        Some $ {} (:size 160) (:font-face |Menlo) (:font-weight |normal)
+                          :color $ [] 0 0 80 0.4
+                          :align :center
+                          :position $ [] 90 90
+                      -> digits $ map $ fn (info)
                         g
                           []
                             * 60 $ :x info
                             * 60 $ :y info
-                          ; text (:digit info)
-                            {} (:font-size 54) (:font-face |Menlo) (:font-weight |normal)
-                              :color $ [] 0 0 80 0.3
-                              :align :center
-                              :position $ [] 30 30
-                          ; -> digits $ map $ fn (info)
-                            g
-                              []
-                                * 20 $ :x info
-                                * 20 $ :y info
-                              ; text (:digit info)
-                                {} (:font-size 18) (:font-face |Menlo) (:font-weight |normal)
-                                  :color $ [] 0 0 80 0.3
-                                  :align :center
-                                  :position $ [] 10 10
+                          []
           :examples $ []
           :schema $ quote $ Fn
             -> $ Map Tag Dynamic
@@ -433,9 +424,9 @@
           :code $ quote $ defn render-grids-cell (base unit color lean)
             g
               {} $ :position $ lean base
-              ops
+              [] $ ops
                 {} (:line-width 2) (:line-color color)
-                , & $ concat
+                Some $ concat
                   -> (range 4)
                     mapcat $ fn (i0)
                       let
@@ -470,23 +461,20 @@
             {} $ :states $ {}
               :cursor $ []
           :examples $ []
-          :schema $ quote $ Ref (Map Tag Dynamic) (:open :cache)
+          :schema $ quote $ Ref (Map Tag Dynamic) (:open :reflect)
         'dispatch! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn dispatch! (op data)
             match op
               (List cursor)
-                do (swap! *store corokia.core/apply-state-update cursor data) &unit
+                do (swap! *store corokia.core/apply-state-update cursor data) (render-page) &unit
               (Tag action)
-                do (swap! *store updater action data) &unit
+                do (swap! *store updater action data) (render-page) &unit
           :examples $ []
           :schema $ quote $ Fn corokia.main/DispatchOp Dynamic (-> Unit) (:features :io :state) (:open :decode)
         'main! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn main! ()
             ; init-canvas $ {} (:title |Examples) (:width 800) (:height 800)
             render-page
-            add-watch! *store :change $ fn (v v0)
-              hint-fn $ Fn (Map Tag Dynamic) (Map Tag Dynamic) (-> Unit) (:features :io :state) (:open :cache)
-              render-page
             println |Started
             calcit-paint.core/launch-canvas! on-window-event
           :examples $ []
